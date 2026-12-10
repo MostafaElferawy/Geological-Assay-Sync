@@ -25,5 +25,5 @@
 ### 1. استنساخ المشروع
 
 ```powershell
-git clone https://github.com/YOUR_USERNAME/maaden-gis-automation.git
-cd maaden-gis-automation
+git clone https://github.com/MostafaElferawy/Geological-Assay-Sync.git
+cd Geological-Assay-Sync
