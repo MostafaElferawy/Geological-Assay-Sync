@@ -1,0 +1,40 @@
+# Python
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+
+# Logs
+*.log
+
+# Lock files
+.Assay_Sync_Lock/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+
+# Rollback folders
+Rollback_*/
+
+# Backup markers
+Backup_Success_Markers/
+
+# Stage files
+Production_Stage/
+
+# GDB (قاعدة البيانات)
+Sync_Production.gdb/
+
+# Config with local paths (لا يُرفع)
+config.ini
+
+# OS files
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# IDE
+.vscode/
+.idea/

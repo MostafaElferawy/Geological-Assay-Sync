@@ -1,0 +1,21 @@
+[Paths]
+# ============================================================
+# المسارات - عدلها حسب موقعك
+# ============================================================
+
+# المسار الرئيسي للمشروع (مجلد الأوتوميشن)
+automation_dir = E:\1-El-Dawly\GIS\Automation
+
+# مسار ملف الإكسيل
+excel_path = E:\1-El-Dawly\Database\Maaden Misr Data Base\Database\Database - Maaden Misr2.xlsx
+
+# مسار شيبفايل الإنتاج
+production_shp = E:\1-El-Dawly\GIS\shapfiles\Data_Assay.shp
+
+[Python]
+# ============================================================
+# مسار بايثون (ArcGIS 10.8)
+# ============================================================
+
+python_exe = C:\Python27\ArcGIS10.8\python.exe
+pythonw_exe = C:\Python27\ArcGIS10.8\pythonw.exe
