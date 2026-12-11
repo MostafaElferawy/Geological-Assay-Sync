@@ -147,7 +147,6 @@ New-Item -ItemType Directory -Path "data" -Force
    ```powershell
    notepad config.ini
    ```
-
 3. عدّل المسارات حسب جهازك:
    ```ini
    [Paths]
@@ -161,13 +160,13 @@ New-Item -ItemType Directory -Path "data" -Force
    temp_dir = C:\Your\Path\Geological-Assay-Sync\temp
    logs_dir = C:\Your\Path\Geological-Assay-Sync\logs
    
-   # مسار ملف الإكسيل
+   # ⚠️ هام: مسار ملف الإكسيل الخاص بك (يجب أن يكون موجوداً مسبقاً)
    excel_path = C:\Your\Path\Database.xlsx
    
- # ⚠️ هام: مسار شيبفايل الإنتاج النهائي
-# هذا الشيبفايل تم إنشاؤه في الخطوة 3.3 من Feature Class
-# النظام سيقوم بتحديثه تلقائياً عند كل مزامنة مع الإكسيل
-production_shp = C:\Your\Path\Geological-Assay-Sync\data\Data_Assay.shp
+   # ⚠️ هام: مسار شيبفايل الإنتاج النهائي
+   # هذا الشيبفايل تم إنشاؤه في الخطوة 3.3 من Feature Class
+   # النظام سيقوم بتحديثه تلقائياً عند كل مزامنة مع الإكسيل
+   production_shp = C:\Your\Path\Geological-Assay-Sync\data\Data_Assay.shp
    
    [Python]
    # مسار Python (لا تغيره إذا كان ArcMap مثبت في المسار الافتراضي)
@@ -176,7 +175,6 @@ production_shp = C:\Your\Path\Geological-Assay-Sync\data\Data_Assay.shp
    ```
 
 4. احفظ الملف (`Ctrl + S`).
-
 ### الخطوة 5: اختبار النظام يدوياً
 
 قبل تشغيل المراقبة التلقائية، تأكد أن النظام يعمل:
