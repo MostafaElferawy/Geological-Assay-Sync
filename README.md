@@ -88,6 +88,7 @@ New-Item -ItemType Directory -Path "logs" -Force
 New-Item -ItemType Directory -Path "temp" -Force
 New-Item -ItemType Directory -Path "data" -Force
 ```
+
 ### الخطوة 3: إعداد قاعدة البيانات (GDB) والشيبفايل
 
 هذه الخطوة **مهمة جداً** ويجب تنفيذها في **ArcCatalog**:
@@ -136,6 +137,7 @@ New-Item -ItemType Directory -Path "data" -Force
 **النتيجة:** ستجد في مجلد `data` ملف `Data_Assay.shp` مع كل الملفات المرتبطة به (`.shx`, `.dbf`, `.prj`, إلخ).
 
 **ملاحظة:** هذا الشيبفايل سيكون **فارغاً** في البداية، وسيقوم النظام بملئه تلقائياً عند أول مزامنة مع ملف الإكسيل.
+
 ### الخطوة 4: تعديل ملف الإعدادات
 
 1. انسخ ملف المثال:
@@ -147,6 +149,7 @@ New-Item -ItemType Directory -Path "data" -Force
    ```powershell
    notepad config.ini
    ```
+
 3. عدّل المسارات حسب جهازك:
    ```ini
    [Paths]
@@ -175,6 +178,7 @@ New-Item -ItemType Directory -Path "data" -Force
    ```
 
 4. احفظ الملف (`Ctrl + S`).
+
 ### الخطوة 5: اختبار النظام يدوياً
 
 قبل تشغيل المراقبة التلقائية، تأكد أن النظام يعمل:
@@ -380,4 +384,4 @@ C:\Python27\ArcGIS10.8\python.exe scripts\Run_Assay_Sync_And_Promote.py --build-
 ## 📞 الدعم
 
 للمساعدة أو الاستفسارات، يرجى التواصل عبر:
-- GitHub Issues: https://github.com/MostafaElferawy/Geological-Assay-Sync/issues
+- GitHub Issues: https://github.com/MostapaElferawy/Geological-Assay-Sync/issues
