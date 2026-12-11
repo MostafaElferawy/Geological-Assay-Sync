@@ -88,8 +88,7 @@ New-Item -ItemType Directory -Path "logs" -Force
 New-Item -ItemType Directory -Path "temp" -Force
 New-Item -ItemType Directory -Path "data" -Force
 ```
-
-### الخطوة 3: إعداد قاعدة البيانات (GDB)
+### الخطوة 3: إعداد قاعدة البيانات (GDB) والشيبفايل
 
 هذه الخطوة **مهمة جداً** ويجب تنفيذها في **ArcCatalog**:
 
@@ -123,6 +122,20 @@ New-Item -ItemType Directory -Path "data" -Force
 
 **مهم:** تأكد أن جميع الحقول **Nullable = Yes** (يمكن أن تكون فارغة).
 
+#### 3.3 تصدير Feature Class إلى Shapefile (مهم جداً!)
+
+النظام يحتاج إلى **Shapefile موجود مسبقاً** ليقوم بتحديثه. لإنشاء الشيبفايل الأولي:
+
+1. في **ArcCatalog**، كليك يمين على `Assay_Production` داخل `Sync_Production.gdb`
+2. اختر **Export** → **To Shapefile (single)**
+3. في نافذة التصدير:
+   - **Output Feature Class**: انتقل إلى مجلد `data` واختر اسم `Data_Assay.shp`
+   - تأكد أن **Coordinate System** هو `WGS 1984 UTM Zone 36N`
+4. اضغط **OK** للتصدير
+
+**النتيجة:** ستجد في مجلد `data` ملف `Data_Assay.shp` مع كل الملفات المرتبطة به (`.shx`, `.dbf`, `.prj`, إلخ).
+
+**ملاحظة:** هذا الشيبفايل سيكون **فارغاً** في البداية، وسيقوم النظام بملئه تلقائياً عند أول مزامنة مع ملف الإكسيل.
 ### الخطوة 4: تعديل ملف الإعدادات
 
 1. انسخ ملف المثال:
