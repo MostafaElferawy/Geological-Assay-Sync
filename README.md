@@ -164,8 +164,10 @@ New-Item -ItemType Directory -Path "data" -Force
    # مسار ملف الإكسيل
    excel_path = C:\Your\Path\Database.xlsx
    
-   # مسار شيبفايل الإنتاج
-   production_shp = C:\Your\Path\Data_Assay.shp
+ # ⚠️ هام: مسار شيبفايل الإنتاج النهائي
+# هذا الشيبفايل تم إنشاؤه في الخطوة 3.3 من Feature Class
+# النظام سيقوم بتحديثه تلقائياً عند كل مزامنة مع الإكسيل
+production_shp = C:\Your\Path\Geological-Assay-Sync\data\Data_Assay.shp
    
    [Python]
    # مسار Python (لا تغيره إذا كان ArcMap مثبت في المسار الافتراضي)
