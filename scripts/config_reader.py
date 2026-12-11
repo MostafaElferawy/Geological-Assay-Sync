@@ -1,20 +1,17 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
-قارئ الإعدادات من config.ini
-Python 2.7
+config_reader.py
 
-يقرأ المسارات من ملف config.ini بدل ما تكون مكتوبة جوه الكود.
+بيقرا إعدادات المشروع من config.ini
+بيرجع كل المسارات والمتغيرات اللي باقي السكريبتات محتاجاها
 """
 
 import os
 import ConfigParser
 
-# ملف config.ini في المجلد الرئيسي (Automation)
 CONFIG_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config.ini")
 
-
 def load_config():
-    """يقرأ config.ini ويرجع قاموس بكل الإعدادات"""
     if not os.path.isfile(CONFIG_FILE):
         raise Exception(
             "ملف config.ini مش موجود: %s\n"
@@ -38,11 +35,8 @@ def load_config():
         "PYTHONW_EXE": config.get("Python", "pythonw_exe"),
     }
 
-
-# تحميل الإعدادات
 CFG = load_config()
 
-# المتغيرات العامة
 AUTOMATION_DIR = CFG["AUTOMATION_DIR"]
 SCRIPTS_DIR = CFG["SCRIPTS_DIR"]
 TOOLS_DIR = CFG["TOOLS_DIR"]
@@ -54,7 +48,6 @@ PRODUCTION_SHP = CFG["PRODUCTION_SHP"]
 PYTHON_EXE = CFG["PYTHON_EXE"]
 PYTHONW_EXE = CFG["PYTHONW_EXE"]
 
-# المسارات المشتقة
 SYNC_SCRIPT = os.path.join(SCRIPTS_DIR, "Sync_Assay_Production.py")
 BUILD_SCRIPT = os.path.join(SCRIPTS_DIR, "Build_Assay_Stage.py")
 PRODUCTION_DIR = os.path.dirname(PRODUCTION_SHP)

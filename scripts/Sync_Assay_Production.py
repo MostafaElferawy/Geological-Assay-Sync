@@ -1,9 +1,9 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
-MAADEN MISR - SYNC ASSAY PRODUCTION
-Python 2.7 / ArcGIS 10.8
+Sync_Assay_Production.py
 
-بيتحكم في عملية المزامنة بين الإكسيل و Production
+سكريبت قديم - مش بيستخدم دلوقتي
+اللي بيستخدم هو Build_Assay_Stage.py
 """
 
 import arcpy
@@ -20,12 +20,7 @@ import subprocess
 
 arcpy.env.overwriteOutput = True
 
-# بنجيب الإعدادات من config.ini
 import config_reader
-
-# ============================================================
-# الإعدادات (من config.ini)
-# ============================================================
 
 PYTHON_EXE = config_reader.PYTHON_EXE
 AUTOMATION_DIR = config_reader.AUTOMATION_DIR
@@ -36,12 +31,7 @@ LOG_FILE = config_reader.LOG_FILE
 LOCK_DIR = config_reader.LOCK_DIR
 BACKUP_SUCCESS_DIR = config_reader.BACKUP_SUCCESS_DIR
 
-# عدد النسخ اللي هنحتفظ بيها (مهم جداً عشان دوال التنظيف تشتغل)
 KEEP_LAST = 1
-
-# ============================================================
-# LOGGING
-# ============================================================
 
 def log(message):
     timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -54,11 +44,6 @@ def log(message):
         stream.close()
     except Exception as e:
         print("WARNING: Could not write to log file: " + str(e))
-
-
-# ============================================================
-# LOCK MANAGEMENT
-# ============================================================
 
 LOCK_TOKEN = None
 
@@ -88,7 +73,6 @@ def acquire_lock():
 
     log("LOCK ACQUIRED")
 
-
 def release_lock():
     global LOCK_TOKEN
     if not LOCK_TOKEN:
@@ -114,11 +98,6 @@ def release_lock():
     except Exception as error:
         log("WARNING: Could not release lock: " + str(error))
 
-
-# ============================================================
-# UTILITIES
-# ============================================================
-
 def release_workspace():
     gc.collect()
     try:
@@ -127,10 +106,8 @@ def release_workspace():
         pass
     gc.collect()
 
-
 def count_records(dataset):
     return int(arcpy.GetCount_management(dataset).getOutput(0))
-
 
 def geometry_counts(dataset):
     valid = 0
@@ -143,7 +120,6 @@ def geometry_counts(dataset):
                 valid += 1
     return valid, nulls
 
-
 def validate_dataset(dataset):
     count = count_records(dataset)
     valid, nulls = geometry_counts(dataset)
@@ -153,13 +129,11 @@ def validate_dataset(dataset):
         raise Exception("Geometry count mismatch.")
     return count, valid, nulls
 
-
 def check_required_files():
     required = [PYTHON_EXE, SYNC_SCRIPT, PRODUCTION_SHP]
     for path in required:
         if not os.path.exists(path):
             raise Exception("Required file not found: " + path)
-
 
 def shapefile_components(shp_path):
     base = os.path.splitext(shp_path)[0]
@@ -173,7 +147,6 @@ def shapefile_components(shp_path):
             result.append(path)
     return result
 
-
 def remove_shapefile_components(shp_path):
     for path in shapefile_components(shp_path):
         try:
@@ -181,17 +154,10 @@ def remove_shapefile_components(shp_path):
         except Exception as error:
             log("WARNING: Could not remove temporary file: " + path + " | " + str(error))
 
-
-# ============================================================
-# BUILD STAGING
-# ============================================================
-
 def run_sync():
     log("STARTING SYNCHRONIZATION BUILD")
     release_workspace()
 
-    # بنشوف لو فيه --external-lock في الأوامر اللي اتبعتت
-    # لو موجود، نبعتّه لـ Build_Assay_Stage.py عشان ما يحاولش ياخد Lock
     external_lock = "--external-lock" in sys.argv[1:]
     build_only = "--build-only" in sys.argv[1:]
 
@@ -243,13 +209,10 @@ def run_sync():
     log("STAGE VERIFIED: " + stage_path)
     log("DATABASE BACKUP VERIFIED: " + backup_path)
 
-    print("GDB OUTPUT:", stage_path)
-    print("BACKUP:", backup_path)
+    print repr(("GDB OUTPUT:", stage_path))
+    print repr(("BACKUP:", backup_path))
 
     return stage_path, backup_path
-# ============================================================
-# SUCCESS MARKERS
-# ============================================================
 
 def write_success_marker(folder, filename, content):
     if not os.path.isdir(folder):
@@ -267,7 +230,6 @@ def write_success_marker(folder, filename, content):
     os.rename(temporary, marker)
     return marker
 
-
 def mark_successful_backup(backup_path, final_count):
     backup_name = os.path.basename(backup_path)
     content = (
@@ -278,11 +240,6 @@ def mark_successful_backup(backup_path, final_count):
     
     marker_name = backup_name + ".SUCCESS"
     return write_success_marker(BACKUP_SUCCESS_DIR, marker_name, content)
-
-
-# ============================================================
-# RETENTION
-# ============================================================
 
 def cleanup_successful_rollbacks():
     log("CHECKING SUCCESSFUL ROLLBACK RETENTION")
@@ -319,7 +276,6 @@ def cleanup_successful_rollbacks():
             log("OLD SUCCESSFUL ROLLBACK REMOVED: " + folder)
         except Exception as error:
             log("WARNING: ROLLBACK RETENTION FAILED: " + folder + " | " + str(error))
-
 
 def cleanup_successful_gdb_backups():
     log("CHECKING SUCCESSFUL GDB BACKUP RETENTION")
@@ -369,11 +325,6 @@ def cleanup_successful_gdb_backups():
             log("OLD SUCCESSFUL GDB BACKUP REMOVED: " + backup_path)
         except Exception as error:
             log("WARNING: GDB BACKUP RETENTION FAILED: " + backup_path + " | " + str(error))
-
-
-# ============================================================
-# SAFE FILE SWAP WITH ROLLBACK
-# ============================================================
 
 def safe_promote(stage_path, backup_path):
     log("PREPARING SAFE PROMOTION")
@@ -501,11 +452,6 @@ def safe_promote(stage_path, backup_path):
         release_workspace()
         remove_shapefile_components(temp_shp)
 
-
-# ============================================================
-# MAIN
-# ============================================================
-
 def main():
     build_only = "--build-only" in sys.argv[1:]
     external_lock = "--external-lock" in sys.argv[1:]
@@ -564,7 +510,6 @@ def main():
         release_workspace()
         if not external_lock:
             release_lock()
-
 
 if __name__ == "__main__":
     sys.exit(main())

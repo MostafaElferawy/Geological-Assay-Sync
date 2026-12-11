@@ -1,13 +1,11 @@
 ﻿# -*- coding: utf-8 -*-
 """
-MAADEN MISR - SYNC PROGRESS MONITOR (v4 - FINAL)
-Python 2.7 / Windows
+Sync_Monitor.py
 
-نافذة متابعة تظهر عند بدء المزامنة فقط.
-- تصل إلى 100% عند النجاح
-- تُغلق تلقائياً بعد 8 ثوانٍ
-- تبقى مفتوحة عند الفشل مع تفاصيل الخطأ
-- تُغلق تلقائياً عند 97% + مرور 30 ثانية بدون نشاط
+نافذة المتابعة السوداء
+بتظهر وقت المزامنة وبتقفل لوحدها لما تخلص
+- توصل 100% وتقفل بعد 8 ثواني لو نجحت
+- تفضل مفتوحة لو فشلت عشان تظهر تفاصيل الخطأ
 """
 
 import os
@@ -16,8 +14,14 @@ import time
 import datetime
 import ctypes
 
-AUTOMATION_DIR = r"E:\1-El-Dawly\GIS\Automation"
-LOG_FILE = os.path.join(AUTOMATION_DIR, "logs", "Assay_Automation.log")
+# بنجيب مسار ملف اللوج من الإعدادات عشان الكود يشتغل على أي جهاز
+try:
+    import config_reader
+    LOG_FILE = config_reader.LOG_FILE
+except ImportError:
+    # لو اتشغل الملف لوحده للاختبار، نستخدم المسار النسبي
+    AUTOMATION_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    LOG_FILE = os.path.join(AUTOMATION_DIR, "logs", "Assay_Automation.log")
 
 MAX_WAIT_SECONDS = 1800
 POLL_INTERVAL = 1
@@ -59,7 +63,6 @@ INFO_KEYS = [
     "REMOVED:",
 ]
 
-
 def set_color(color_code):
     try:
         handle = ctypes.windll.kernel32.GetStdHandle(-11)
@@ -67,23 +70,19 @@ def set_color(color_code):
     except Exception:
         pass
 
-
 def set_title(text):
     try:
         ctypes.windll.kernel32.SetConsoleTitleW(unicode(text))
     except Exception:
         pass
 
-
 def elapsed_text(start_time):
     seconds = int(time.time() - start_time)
     return "%02d:%02d" % (seconds // 60, seconds % 60)
 
-
 def progress_bar(percent):
     filled = int(percent / 5)
     return "[" + "#" * filled + "-" * (20 - filled) + "]"
-
 
 def print_stage(percent, description, start_time):
     set_color(11)
@@ -92,7 +91,6 @@ def print_stage(percent, description, start_time):
     ))
     set_color(7)
     sys.stdout.flush()
-
 
 def print_info(line):
     text = line
@@ -103,7 +101,6 @@ def print_info(line):
     set_color(7)
     sys.stdout.flush()
 
-
 def main():
     offset = 0
     if len(sys.argv) > 1:
@@ -112,10 +109,10 @@ def main():
         except Exception:
             offset = 0
 
-    set_title("Maaden Misr - Synchronization in progress...")
+    set_title("GIS Automation - Synchronization in progress...")
 
     print("=" * 70)
-    print(" MAADEN MISR - EXCEL TO GIS SYNCHRONIZATION")
+    print(" GIS AUTOMATION - EXCEL TO GIS SYNCHRONIZATION")
     print("=" * 70)
     print(" Started : %s" % datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
     print(" Log     : %s" % LOG_FILE)
@@ -239,7 +236,7 @@ def main():
         print(" You can now open ArcMap / QGIS.")
         print(" This window closes in %s seconds..." % SUCCESS_CLOSE_DELAY)
         set_color(7)
-        set_title("Maaden Misr - SUCCESS")
+        set_title("GIS Automation - SUCCESS")
         sys.stdout.flush()
         time.sleep(SUCCESS_CLOSE_DELAY)
         return 0
@@ -257,7 +254,7 @@ def main():
                 print("   %s" % item)
         print("")
         print(" Full log: %s" % LOG_FILE)
-        set_title("Maaden Misr - FAILED")
+        set_title("GIS Automation - FAILED")
         sys.stdout.flush()
         try:
             raw_input(" Press Enter to close...")
@@ -272,14 +269,13 @@ def main():
     print(" The process may have been interrupted.")
     print(" Check log: %s" % LOG_FILE)
     set_color(7)
-    set_title("Maaden Misr - TIMEOUT")
+    set_title("GIS Automation - TIMEOUT")
     sys.stdout.flush()
     try:
         raw_input(" Press Enter to close...")
     except Exception:
         time.sleep(120)
     return 2
-
 
 if __name__ == "__main__":
     sys.exit(main())

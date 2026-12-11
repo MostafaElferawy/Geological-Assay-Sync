@@ -1,13 +1,13 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
-MAADEN MISR - RUN ASSAY SYNC AND PROMOTE
-Python 2.7 / ArcGIS 10.8
+Run_Assay_Sync_And_Promote.py
 
 الملف الرئيسي اللي بيجمع كل حاجة:
-- بيشغل Builder
-- بيعمل Stage Shapefile
-- بيعمل Promote آمن
-- بينظف الملفات القديمة
+- بيشغل Build_Assay_Stage.py عشان يعمل GDB Build
+- بيحول الـ Build لـ Stage Shapefile مع NULL flags
+- بيعمل Promote آمن (بيبدل الشيبفايل القديم بالجديد)
+- لو فشلت العملية، بيرجع الشيبفايل القديم (Rollback)
+- بينظف الملفات القديمة (Builds, Backups, Stage)
 """
 
 import arcpy
@@ -25,12 +25,7 @@ from collections import Counter
 
 arcpy.env.overwriteOutput = True
 
-# بنجيب الإعدادات من config.ini
 import config_reader
-
-# ============================================================
-# الإعدادات (من config.ini)
-# ============================================================
 
 PYTHON_EXE = config_reader.PYTHON_EXE
 AUTOMATION_DIR = config_reader.AUTOMATION_DIR
@@ -43,7 +38,6 @@ BACKUP_SUCCESS_DIR = config_reader.BACKUP_SUCCESS_DIR
 STAGE_FOLDER = config_reader.STAGE_FOLDER
 GDB = config_reader.GDB
 
-# إعدادات الاحتفاظ بالنسخ
 KEEP_LAST = 1
 MAX_LOG_LINES = 500
 
@@ -75,11 +69,6 @@ MAX_LOG_MISMATCHES = 10
 
 LOCK_TOKEN = None
 
-
-# ============================================================
-# LOGGING
-# ============================================================
-
 def log(message):
     timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     line = "[%s] %s" % (timestamp, message)
@@ -91,7 +80,6 @@ def log(message):
         stream.close()
     except Exception as e:
         print("WARNING: Could not write to log file: " + str(e))
-
 
 def trim_log_file(log_path, max_lines=MAX_LOG_LINES):
     if not os.path.exists(log_path):
@@ -119,11 +107,6 @@ def trim_log_file(log_path, max_lines=MAX_LOG_LINES):
     except Exception as e:
         print("WARNING: Could not trim log file: " + str(e))
 
-
-# ============================================================
-# LOCK MANAGEMENT
-# ============================================================
-
 def acquire_lock():
     global LOCK_TOKEN
     LOCK_TOKEN = uuid.uuid4().hex
@@ -150,7 +133,6 @@ def acquire_lock():
 
     log("LOCK ACQUIRED")
 
-
 def release_lock():
     global LOCK_TOKEN
     if not LOCK_TOKEN:
@@ -176,11 +158,6 @@ def release_lock():
     except Exception as error:
         log("WARNING: Could not release lock: " + str(error))
 
-
-# ============================================================
-# UTILITIES
-# ============================================================
-
 def release_workspace():
     gc.collect()
     try:
@@ -189,10 +166,8 @@ def release_workspace():
         pass
     gc.collect()
 
-
 def count_records(dataset):
     return int(arcpy.GetCount_management(dataset).getOutput(0))
-
 
 def geometry_counts(dataset):
     valid = 0
@@ -205,7 +180,6 @@ def geometry_counts(dataset):
                 valid += 1
     return valid, nulls
 
-
 def validate_dataset(dataset):
     count = count_records(dataset)
     valid, nulls = geometry_counts(dataset)
@@ -215,13 +189,11 @@ def validate_dataset(dataset):
         raise Exception("Geometry count mismatch.")
     return count, valid, nulls
 
-
 def check_required_files():
     required = [PYTHON_EXE, SYNC_SCRIPT, PRODUCTION_SHP]
     for path in required:
         if not os.path.exists(path):
             raise Exception("Required file not found: " + path)
-
 
 def shapefile_components(shp_path):
     base = os.path.splitext(shp_path)[0]
@@ -235,18 +207,12 @@ def shapefile_components(shp_path):
             result.append(path)
     return result
 
-
 def remove_shapefile_components(shp_path):
     for path in shapefile_components(shp_path):
         try:
             os.remove(path)
         except Exception as error:
             log("WARNING: Could not remove temporary file: " + path + " | " + str(error))
-
-
-# ============================================================
-# GDB BUILD -> SHAPEFILE EXPORT WITH NULL FLAGS
-# ============================================================
 
 def get_build_field_map(build_path):
     result = {}
@@ -256,7 +222,6 @@ def get_build_field_map(build_path):
         if name not in result:
             raise Exception("GDB Build field missing: " + name)
     return result
-
 
 def export_build_to_shapefile(build_path):
     if not arcpy.Exists(build_path):
@@ -357,7 +322,6 @@ def export_build_to_shapefile(build_path):
     validate_null_flag_stage(build_path, output_shp, null_counts)
     return output_shp
 
-
 def normalize_for_audit(value):
     if value is None:
         return None
@@ -370,7 +334,6 @@ def normalize_for_audit(value):
         return round(float(value), 6)
     return value
 
-
 def values_equal(v1, v2):
     n1 = normalize_for_audit(v1)
     n2 = normalize_for_audit(v2)
@@ -381,7 +344,6 @@ def values_equal(v1, v2):
     if isinstance(n1, (int, long, float)) and isinstance(n2, (int, long, float)):
         return abs(float(n1) - float(n2)) < FLOAT_TOLERANCE
     return n1 == n2
-
 
 def validate_null_flag_stage(build_path, stage_path, expected_null_counts=None):
     log("RUNNING GDB BUILD / SHAPEFILE NULL-FLAG AUDIT")
@@ -496,7 +458,6 @@ def validate_null_flag_stage(build_path, stage_path, expected_null_counts=None):
     log("NULL FLAG AUDIT: PASS")
     return True
 
-
 def validate_stage_flags_before_promotion(stage_path):
     fields = set(field.name for field in arcpy.ListFields(stage_path))
     for flag_name in NULL_FLAG_FIELDS.values():
@@ -520,16 +481,10 @@ def validate_stage_flags_before_promotion(stage_path):
 
     log("PRE-PROMOTION NULL FLAG CHECK: PASS")
 
-
-# ============================================================
-# BUILD STAGING - الجزء المهم اللي كان فيه المشكلة
-# ============================================================
-
 def run_sync():
     log("STARTING GDB BUILD")
     release_workspace()
 
-    # هنا بنشغل Sync_Assay_Production.py مع --build-only و --external-lock
     process = subprocess.Popen(
         [PYTHON_EXE, SYNC_SCRIPT, "--build-only", "--external-lock"],
         stdout=subprocess.PIPE,
@@ -576,11 +531,6 @@ def run_sync():
     log("NULL-FLAG STAGE VERIFIED: " + stage_path)
     return stage_path, backup_path
 
-
-# ============================================================
-# SUCCESS MARKERS
-# ============================================================
-
 def write_success_marker(folder, filename, content):
     if not os.path.isdir(folder):
         os.makedirs(folder)
@@ -597,7 +547,6 @@ def write_success_marker(folder, filename, content):
     os.rename(temporary, marker)
     return marker
 
-
 def mark_successful_backup(backup_path, final_count):
     backup_name = os.path.basename(backup_path)
     content = (
@@ -608,11 +557,6 @@ def mark_successful_backup(backup_path, final_count):
 
     marker_name = backup_name + ".SUCCESS"
     return write_success_marker(BACKUP_SUCCESS_DIR, marker_name, content)
-
-
-# ============================================================
-# RETENTION
-# ============================================================
 
 def cleanup_successful_rollbacks():
     log("CHECKING SUCCESSFUL ROLLBACK RETENTION")
@@ -659,7 +603,6 @@ def cleanup_successful_rollbacks():
             log("OLD SUCCESSFUL ROLLBACK REMOVED: " + folder)
         except Exception as error:
             log("WARNING: ROLLBACK RETENTION FAILED: " + folder + " | " + str(error))
-
 
 def cleanup_successful_gdb_backups():
     log("CHECKING SUCCESSFUL GDB BACKUP RETENTION")
@@ -710,7 +653,6 @@ def cleanup_successful_gdb_backups():
         except Exception as error:
             log("WARNING: GDB BACKUP RETENTION FAILED: " + backup_path + " | " + str(error))
 
-
 def cleanup_stage_shapefiles():
     log("CHECKING STAGE SHAPEFILE RETENTION")
     if not os.path.isdir(STAGE_FOLDER):
@@ -744,7 +686,6 @@ def cleanup_stage_shapefiles():
         except Exception as error:
             log("WARNING: STAGE RETENTION FAILED: " + shp_path + " | " + str(error))
 
-
 def cleanup_old_gdb_builds():
     log("CHECKING GDB BUILD RETENTION")
     try:
@@ -773,7 +714,6 @@ def cleanup_old_gdb_builds():
         arcpy.env.workspace = None
     except Exception as error:
         log("WARNING: GDB BUILD CLEANUP ERROR: " + str(error))
-
 
 def cleanup_old_gdb_backups_unmarked():
     log("CHECKING UNMARKED GDB BACKUP RETENTION")
@@ -808,7 +748,6 @@ def cleanup_old_gdb_backups_unmarked():
     except Exception as error:
         log("WARNING: UNMARKED BACKUP CLEANUP ERROR: " + str(error))
 
-
 def cleanup_all_logs():
     log("CHECKING LOG FILES RETENTION")
     log_files = [LOG_FILE, os.path.join(AUTOMATION_DIR, "Watcher.log")]
@@ -818,11 +757,6 @@ def cleanup_all_logs():
                 trim_log_file(log_path, MAX_LOG_LINES)
             except Exception as error:
                 log("WARNING: LOG TRIM FAILED: " + log_path + " | " + str(error))
-
-
-# ============================================================
-# SAFE FILE SWAP WITH ROLLBACK
-# ============================================================
 
 def safe_promote(stage_path, backup_path):
     log("PREPARING SAFE PROMOTION")
@@ -956,11 +890,6 @@ def safe_promote(stage_path, backup_path):
         release_workspace()
         remove_shapefile_components(temp_shp)
 
-
-# ============================================================
-# MAIN
-# ============================================================
-
 def main():
     build_only = "--build-only" in sys.argv[1:]
 
@@ -1047,7 +976,6 @@ def main():
     finally:
         release_workspace()
         release_lock()
-
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -1,30 +1,10 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
-MAADEN MISR - EXTERNAL WATCHER (FINAL VERSION WITH CONFIG)
-Python 2.7 / Windows 10
-"""
+External_Watcher.py
 
-import os
-import sys
-import time
-import datetime
-import subprocess
-import traceback
-
-# ✅ NEW: استيراد الإعدادات من config.ini
-import config_reader
-
-# ============================================================
-# CONFIGURATION (من config.ini)
-# ============================================================
-
-# -*- coding: utf-8 -*-
-"""
-MAADEN MISR - EXTERNAL WATCHER
-Python 2.7 / Windows 10
-
-مراقب ملف الإكسيل - شغال في الخلفية ومستني أي حفظ
-لما يلاقي تغيير في الإكسيل بيبدأ المزامنة تلقائي
+بيراقب ملف الإكسيل
+لما يحصل حفظ، بيشغل المزامنة تلقائي
+بيشتغل في الخلفية عن طريق Task Scheduler
 """
 
 import os
@@ -34,12 +14,7 @@ import datetime
 import subprocess
 import traceback
 
-# بنجيب الإعدادات من config.ini
 import config_reader
-
-# ============================================================
-# الإعدادات (من config.ini)
-# ============================================================
 
 PYTHON_EXE = config_reader.PYTHON_EXE
 PYTHONW_EXE = config_reader.PYTHONW_EXE
@@ -47,30 +22,23 @@ PYTHONW_EXE = config_reader.PYTHONW_EXE
 EXCEL_PATH = config_reader.EXCEL_PATH
 AUTOMATION_DIR = config_reader.AUTOMATION_DIR
 
-RUNNER_SCRIPT = os.path.join(AUTOMATION_DIR, "scripts", "Run_Assay_Sync_And_Promote.py")
-
-MONITOR_SCRIPT = os.path.join(AUTOMATION_DIR, "tools", "Sync_Monitor.py")
-MONITOR_SCRIPT = os.path.join(AUTOMATION_DIR, "Tools", "Sync_Monitor.py")
+RUNNER_SCRIPT = os.path.join(config_reader.SCRIPTS_DIR, "Run_Assay_Sync_And_Promote.py")
+MONITOR_SCRIPT = os.path.join(config_reader.TOOLS_DIR, "Sync_Monitor.py")
 
 PRODUCTION_SHP = config_reader.PRODUCTION_SHP
-LOG_FILE = os.path.join(AUTOMATION_DIR, "logs", "Watcher.log")
-RUNNER_LOG = os.path.join(AUTOMATION_DIR, "logs", "Assay_Automation.log")
-LOCK_DIR = os.path.join(AUTOMATION_DIR, "temp", ".Assay_Sync_Lock")
+LOG_FILE = config_reader.LOG_FILE.replace("Assay_Automation.log", "Watcher.log")
+RUNNER_LOG = config_reader.LOG_FILE
+LOCK_DIR = config_reader.LOCK_DIR
 
-# إعدادات المراقبة
-WAIT_AFTER_CHANGE = 5      # عدد الثواني اللي بنستناها بعد الحفظ
-MIN_INTERVAL = 60          # أقل وقت بين كل مزامنة والتانية
-POLL_INTERVAL = 2          # كل كام ثانية بنتفقد الإكسيل
-STABLE_CHECKS = 2          # عدد مرات التأكد إن الملف استقر
+WAIT_AFTER_CHANGE = 5
+MIN_INTERVAL = 60
+POLL_INTERVAL = 2
+STABLE_CHECKS = 2
 
-SHOW_MONITOR = True        # إظهار نافذة المتابعة
+SHOW_MONITOR = True
 
 CREATE_NEW_CONSOLE = 0x00000010
 CREATE_NO_WINDOW = 0x08000000
-
-# ============================================================
-# LOGGING
-# ============================================================
 
 def log(message):
     timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -83,11 +51,6 @@ def log(message):
         stream.close()
     except Exception as e:
         print("WARNING: Could not write to log: %s" % str(e))
-
-
-# ============================================================
-# MONITOR WINDOW
-# ============================================================
 
 def launch_monitor():
     if not SHOW_MONITOR:
@@ -113,14 +76,8 @@ def launch_monitor():
     except Exception as e:
         log("MONITOR LAUNCH FAILED: %s" % str(e))
 
-
-# ============================================================
-# CHECKS
-# ============================================================
-
 def is_locked():
     return os.path.isdir(LOCK_DIR)
-
 
 def is_production_file_locked():
     try:
@@ -137,7 +94,6 @@ def is_production_file_locked():
     except Exception as e:
         log("FILE LOCK CHECK ERROR: %s" % str(e))
         return True
-
 
 def is_file_stable(path, checks=STABLE_CHECKS, interval=1):
     if not os.path.exists(path):
@@ -167,11 +123,6 @@ def is_file_stable(path, checks=STABLE_CHECKS, interval=1):
             time.sleep(interval)
 
     return True
-
-
-# ============================================================
-# RUN SYNC
-# ============================================================
 
 def run_sync():
     log("=" * 60)
@@ -220,11 +171,6 @@ def run_sync():
         log("[ERROR] SYNCHRONIZATION ERROR: %s" % str(e))
         log(traceback.format_exc())
         return False
-
-
-# ============================================================
-# WATCHER
-# ============================================================
 
 def watch_file():
     if not os.path.exists(EXCEL_PATH):
@@ -321,7 +267,6 @@ def watch_file():
     except Exception as e:
         log("WATCHER FATAL ERROR: %s" % str(e))
         log(traceback.format_exc())
-
 
 if __name__ == "__main__":
     try:
